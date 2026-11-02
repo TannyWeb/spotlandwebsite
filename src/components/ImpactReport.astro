@@ -1,0 +1,79 @@
+---
+import { urlFor } from '../lib/sanity';
+
+interface Highlight {
+  _key: string;
+  value: string;
+  label: string;
+}
+
+interface Props {
+  report: {
+    title: string;
+    period: string;
+    highlights?: Highlight[];
+    infographic: {
+      asset: { url: string; metadata?: { dimensions?: { width: number; height: number } } };
+      altText: string;
+    };
+  };
+}
+
+const { report } = Astro.props;
+const { infographic } = report;
+const highlights = report.highlights ?? [];
+
+// Portrait image: shown at up to ~480px wide, so request 2x for sharp screens
+const displayUrl = urlFor(infographic).width(960).auto('format').url();
+const fullUrl = infographic.asset.url;
+const dims = infographic.asset.metadata?.dimensions;
+const width = 480;
+const height = dims ? Math.round((width * dims.height) / dims.width) : 720;
+---
+
+<article
+  aria-labelledby="impact-heading"
+  class="bg-white rounded-3xl shadow-sm p-6 md:p-10 grid grid-cols-1 md:grid-cols-5 gap-8 md:gap-12 items-center"
+>
+  <!-- Text: first on mobile, right-hand side on desktop -->
+  <div class="md:col-span-3 md:order-2">
+    <p class="text-brand-dark font-semibold text-lg mb-2">{report.period}</p>
+    <h3 id="impact-heading" class="text-3xl md:text-4xl font-bold text-slate-900 mb-6">
+      {report.title}
+    </h3>
+
+    {highlights.length > 0 && (
+      <ul class="space-y-5 mb-8">
+        {highlights.map((item) => (
+          <li class="flex flex-col">
+            <span class="text-4xl font-bold text-brand-teal leading-tight">{item.value}</span>
+            <span class="text-lg text-slate-700">{item.label}</span>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <a
+      href={fullUrl}
+      class="inline-flex items-center gap-2 bg-brand-dark hover:bg-slate-900 text-white font-semibold text-lg px-8 py-3.5 rounded-3xl min-h-[44px] transition-colors focus:outline-none focus:ring-2 focus:ring-brand-teal focus:ring-offset-2"
+    >
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m-3-3h6" />
+      </svg>
+      View full size
+    </a>
+  </div>
+
+  <!-- Infographic: second on mobile, left-hand side on desktop -->
+  <div class="md:col-span-2 md:order-1">
+    <img
+      src={displayUrl}
+      alt={infographic.altText}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      class="w-full max-w-sm md:max-w-none mx-auto h-auto rounded-3xl border border-slate-200"
+    />
+  </div>
+</article>

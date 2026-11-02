@@ -6,6 +6,7 @@ import { teamMemberSchema } from './teamMember';
 import { partnerSchema } from './partner';
 import { aboutPageSchema } from './aboutPage';
 import { gallerySchema } from './gallery';
+import { impactReportSchema } from './impactReport';
 
 export const schemaTypes = [
   serviceSchema,
@@ -15,5 +16,6 @@ export const schemaTypes = [
   partnerSchema,
   aboutPageSchema,
   gallerySchema,
+  impactReportSchema,
 ];
 

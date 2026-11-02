@@ -159,6 +159,21 @@ export async function getAboutPageContent() {
   return await sanityClient.fetch(query);
 }
 
+// Helper function to fetch the impact report shown on the homepage
+export async function getHomepageImpactReport() {
+  const query = `*[_type == "impactReport" && showOnHomepage == true] | order(_createdAt desc)[0] {
+    title,
+    period,
+    highlights[] { _key, value, label },
+    infographic {
+      asset->,
+      altText
+    }
+  }`;
+
+  return await sanityClient.fetch(query);
+}
+
 // Helper function to fetch team members
 export async function getTeamMembers() {
   const query = `*[_type == "teamMember"] | order(order asc, name asc) {

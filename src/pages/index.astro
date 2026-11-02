@@ -1,11 +1,12 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { getServices, getPosts } from '../lib/sanity';
+import { getServices, getPosts, getHomepageImpactReport } from '../lib/sanity';
 import ServiceCard from '../components/ServiceCard';
 import NewsCard from '../components/NewsCard.astro';
 import WhatsOnToday from '../components/WhatsOnToday.astro';
 import FindUs from '../components/FindUs.astro';
 import WaveDivider from '../components/WaveDivider.astro';
+import ImpactReport from '../components/ImpactReport.astro';
 
 // Fetch all services from Sanity using GROQ query
 let services = [];
@@ -21,6 +22,14 @@ try {
   posts = await getPosts(3);
 } catch (error) {
   console.error('Error fetching posts:', error);
+}
+
+// Fetch impact report infographic (shown under the About Us stats)
+let impactReport = null;
+try {
+  impactReport = await getHomepageImpactReport();
+} catch (error) {
+  console.error('Error fetching impact report:', error);
 }
 ---
 
@@ -164,6 +173,9 @@ try {
           <p class="text-slate-600 font-medium">Local Services</p>
         </div>
       </div>
+
+      <!-- Impact Report Infographic -->
+      {impactReport?.infographic?.asset && <ImpactReport report={impactReport} />}
     </div>
   </section>
 
