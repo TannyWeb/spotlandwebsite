@@ -1,6 +1,7 @@
 ---
 import { urlFor } from '../lib/sanity';
 import PortableText from './PortableText';
+import ImageLightbox from './ImageLightbox';
 
 interface Props {
   post: {
@@ -9,6 +10,7 @@ interface Props {
     publishedAt: string;
     mainImage?: any;
     body?: any[];
+    photoAlbum?: { photos?: any[] };
     youtubeUrl?: string;
     showAccreditationBadge?: boolean;
   };
@@ -27,6 +29,15 @@ if (post.mainImage) {
     imageUrl = placeholderImage;
   }
 }
+
+// Photos from the linked album, if there is one
+const photos = (post.photoAlbum?.photos ?? [])
+  .filter((photo: any) => photo.image?.asset)
+  .map((photo: any) => ({
+    imageUrl: urlFor(photo.image).width(1200).height(900).fit('max').auto('format').url(),
+    caption: photo.caption || '',
+    altText: photo.altText || 'Photo from this post',
+  }));
 
 // Extract YouTube video ID from URL
 function getYouTubeVideoId(url: string): string | null {
@@ -86,7 +97,7 @@ const publishedDate = post.publishedAt
     <div class="mb-10 rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)]">
       <img 
         src={imageUrl}
-        alt={post.title}
+        alt={post.mainImage.altText || post.title}
         class="w-full h-auto object-cover"
         loading="eager"
       />
@@ -96,6 +107,14 @@ const publishedDate = post.publishedAt
   <!-- Content -->
     <PortableText content={post.body || []} client:load />
     
+  <!-- Photo Album -->
+    {photos.length > 0 && (
+      <section aria-labelledby="photos-heading" class="mt-12">
+        <h2 id="photos-heading">Photos</h2>
+        <ImageLightbox photos={photos} client:load />
+      </section>
+    )}
+
   <!-- YouTube Video Embed from youtubeUrl field -->
     {youtubeVideoId && (
       <div class="my-12 rounded-3xl overflow-hidden shadow-[0_8px_30px_rgb(0,0,0,0.04)]">

@@ -118,9 +118,19 @@ export async function getPostBySlug(slug: string) {
     slug,
     publishedAt,
     mainImage {
-      asset->
+      asset->,
+      altText
     },
     body,
+    photoAlbum-> {
+      photos[] {
+        image {
+          asset->
+        },
+        caption,
+        altText
+      }
+    },
     featured,
     youtubeUrl,
     showAccreditationBadge,
@@ -169,6 +179,36 @@ export async function getHomepageImpactReport() {
       asset->,
       altText
     }
+  }`;
+
+  return await sanityClient.fetch(query);
+}
+
+// Helper function to fetch the recognition feature shown on the homepage
+export async function getHomepageRecognition() {
+  const query = `*[_type == "recognition" && showOnHomepage == true] | order(_createdAt desc)[0] {
+    image {
+      asset->,
+      altText
+    },
+    label,
+    headline,
+    text,
+    buttonText,
+    "postSlug": buttonPost->slug.current
+  }`;
+
+  return await sanityClient.fetch(query);
+}
+
+// Helper function to fetch the recognition strip shown on the about page
+export async function getAboutRecognition() {
+  const query = `*[_type == "recognition" && showOnAboutPage == true] | order(_createdAt desc)[0] {
+    certificateImage {
+      asset->,
+      altText
+    },
+    certificateText
   }`;
 
   return await sanityClient.fetch(query);

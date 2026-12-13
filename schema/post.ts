@@ -39,6 +39,14 @@ export const postSchema = defineType({
       options: {
         hotspot: true,
       },
+      fields: [
+        defineField({
+          name: 'altText',
+          title: 'Alt Text (Accessibility)',
+          type: 'string',
+          description: 'Describe the image for people who cannot see it. If empty, the post title is used.',
+        }),
+      ],
     }),
     defineField({
       name: 'body',
@@ -51,6 +59,14 @@ export const postSchema = defineType({
         },
       ],
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'photoAlbum',
+      title: 'Photo Album',
+      type: 'reference',
+      to: [{ type: 'gallery' }],
+      weak: true,
+      description: 'Optional: show the photos from an album under the post. The album must be published too.',
     }),
     defineField({
       name: 'featured',

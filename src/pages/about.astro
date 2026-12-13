@@ -1,6 +1,6 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { getAboutPageContent, getTeamMembers, getPartners, getAllPosts, getFeaturedPost } from '../lib/sanity';
+import { getAboutPageContent, getTeamMembers, getPartners, getAllPosts, getFeaturedPost, getAboutRecognition } from '../lib/sanity';
 import { urlFor } from '../lib/sanity';
 import TeamMemberCard from '../components/TeamMemberCard.astro';
 import PartnerLogo from '../components/PartnerLogo.astro';
@@ -8,6 +8,7 @@ import NewsCard from '../components/NewsCard.astro';
 import WaveDivider from '../components/WaveDivider.astro';
 import PortableText from '../components/PortableText';
 import AccreditationBadge from '../components/AccreditationBadge.astro';
+import RecognitionStrip from '../components/RecognitionStrip.astro';
 
 // Fetch all data
 let aboutContent = null;
@@ -15,6 +16,7 @@ let team = [];
 let partners = [];
 let posts = [];
 let featuredPost = null;
+let recognition = null;
 
 try {
   aboutContent = await getAboutPageContent();
@@ -22,6 +24,7 @@ try {
   partners = await getPartners();
   posts = await getAllPosts();
   featuredPost = await getFeaturedPost();
+  recognition = await getAboutRecognition();
 } catch (error) {
   console.error('Error fetching about page data:', error);
 }
@@ -101,6 +104,11 @@ if (aboutContent?.ourStoryImage) {
       </div>
     </div>
   </section>
+
+  <!-- Recognition -->
+  {recognition?.certificateImage?.asset && recognition.certificateText && (
+    <RecognitionStrip recognition={recognition} />
+  )}
 
   <!-- Our Story Section -->
   {aboutContent?.ourStory && (

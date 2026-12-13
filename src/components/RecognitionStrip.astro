@@ -1,0 +1,78 @@
+---
+import { urlFor } from '../lib/sanity';
+
+interface Props {
+  recognition: {
+    certificateImage: {
+      asset: { url: string; metadata?: { dimensions?: { width: number; height: number } } };
+      altText: string;
+    };
+    certificateText: string;
+  };
+}
+
+const { certificateImage, certificateText } = Astro.props.recognition;
+
+const dims = certificateImage.asset.metadata?.dimensions;
+const width = 320;
+const height = dims ? Math.round((width * dims.height) / dims.width) : 235;
+const thumbUrl = urlFor(certificateImage).width(640).auto('format').url();
+const largeUrl = urlFor(certificateImage).width(1600).fit('max').auto('format').url();
+---
+
+<section aria-labelledby="recognition-heading" class="py-12 px-4 sm:px-6 lg:px-8 bg-white">
+  <div class="max-w-5xl mx-auto bg-teal-50 rounded-3xl p-6 md:p-8 flex flex-col md:flex-row items-center gap-6 md:gap-10">
+    <!-- Plain link to the large image; the script below opens it in a pop-up instead -->
+    <a
+      href={largeUrl}
+      data-certificate-open
+      class="w-full max-w-xs shrink-0 rounded-2xl text-[#1d656d] font-semibold text-lg text-center hover:underline focus:outline-none focus:ring-2 focus:ring-[#1b7a82] focus:ring-offset-2"
+    >
+      <img
+        src={thumbUrl}
+        alt={certificateImage.altText}
+        width={width}
+        height={height}
+        loading="lazy"
+        decoding="async"
+        class="w-full h-auto rounded-2xl shadow-sm"
+      />
+      <span class="inline-flex items-center min-h-[44px]">View larger</span>
+    </a>
+
+    <div class="text-center md:text-left">
+      <h2 id="recognition-heading" class="!mt-0 !mb-3">Recognition</h2>
+      <p class="text-xl text-slate-700 leading-relaxed">{certificateText}</p>
+    </div>
+  </div>
+
+  <dialog
+    data-certificate-dialog
+    aria-label="Certificate, larger view"
+    class="m-auto p-4 bg-white rounded-3xl max-w-[min(95vw,64rem)] backdrop:bg-black/80"
+  >
+    <form method="dialog" class="flex justify-end mb-3">
+      <button class="bg-[#1b7a82] hover:bg-slate-900 text-white font-semibold text-lg px-6 rounded-3xl min-h-[44px] cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#1b7a82] focus:ring-offset-2">
+        Close
+      </button>
+    </form>
+    <img src={largeUrl} alt={certificateImage.altText} loading="lazy" class="max-w-full max-h-[75vh] mx-auto rounded-2xl" />
+  </dialog>
+</section>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('[data-certificate-open]');
+  const dialog = document.querySelector<HTMLDialogElement>('[data-certificate-dialog]');
+
+  link?.addEventListener('click', (event) => {
+    // Let people still open the image in a new tab
+    if (!dialog || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    event.preventDefault();
+    dialog.showModal();
+  });
+
+  // Close when the dark area around the pop-up is clicked
+  dialog?.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+</script>

@@ -7,6 +7,7 @@ import { partnerSchema } from './partner';
 import { aboutPageSchema } from './aboutPage';
 import { gallerySchema } from './gallery';
 import { impactReportSchema } from './impactReport';
+import { recognitionSchema } from './recognition';
 
 export const schemaTypes = [
   serviceSchema,
@@ -17,5 +18,6 @@ export const schemaTypes = [
   aboutPageSchema,
   gallerySchema,
   impactReportSchema,
+  recognitionSchema,
 ];
 

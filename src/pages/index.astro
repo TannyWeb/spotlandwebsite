@@ -1,12 +1,13 @@
 ---
 import MainLayout from '../layouts/MainLayout.astro';
-import { getServices, getPosts, getHomepageImpactReport } from '../lib/sanity';
+import { getServices, getPosts, getHomepageImpactReport, getHomepageRecognition } from '../lib/sanity';
 import ServiceCard from '../components/ServiceCard';
 import NewsCard from '../components/NewsCard.astro';
 import WhatsOnToday from '../components/WhatsOnToday.astro';
 import FindUs from '../components/FindUs.astro';
 import WaveDivider from '../components/WaveDivider.astro';
 import ImpactReport from '../components/ImpactReport.astro';
+import RecognitionFeature from '../components/RecognitionFeature.astro';
 
 // Fetch all services from Sanity using GROQ query
 let services = [];
@@ -30,6 +31,14 @@ try {
   impactReport = await getHomepageImpactReport();
 } catch (error) {
   console.error('Error fetching impact report:', error);
+}
+
+// Fetch community recognition feature (shown under the hero)
+let recognition = null;
+try {
+  recognition = await getHomepageRecognition();
+} catch (error) {
+  console.error('Error fetching recognition:', error);
 }
 ---
 
@@ -78,6 +87,9 @@ try {
     <!-- Wave Divider -->
     <WaveDivider position="bottom" fill="white" />
   </section>
+
+  <!-- Community Recognition -->
+  {recognition?.image?.asset && <RecognitionFeature recognition={recognition} />}
 
   <!-- Mission, Projects, Staff Cards -->
   <section class="py-16 px-4 sm:px-6 lg:px-8 bg-white">

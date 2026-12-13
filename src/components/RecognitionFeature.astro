@@ -1,0 +1,59 @@
+---
+import { urlFor } from '../lib/sanity';
+
+interface Props {
+  recognition: {
+    image: {
+      asset: { url: string; metadata?: { dimensions?: { width: number; height: number } } };
+      altText: string;
+    };
+    label?: string;
+    headline: string;
+    text: string;
+    buttonText?: string;
+    postSlug?: string;
+  };
+}
+
+const { recognition } = Astro.props;
+const { image } = recognition;
+
+const dims = image.asset.metadata?.dimensions;
+const width = 640;
+const height = dims ? Math.round((width * dims.height) / dims.width) : 480;
+const srcFor = (w: number) => urlFor(image).width(w).fit('max').auto('format').url();
+---
+
+<section aria-labelledby="recognition-heading" class="py-16 px-4 sm:px-6 lg:px-8 bg-white">
+  <div class="max-w-7xl mx-auto bg-teal-50 rounded-3xl p-6 md:p-10 grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center">
+    <img
+      src={srcFor(960)}
+      srcset={`${srcFor(480)} 480w, ${srcFor(720)} 720w, ${srcFor(1075)} 1075w`}
+      sizes="(min-width: 1280px) 560px, (min-width: 768px) 45vw, 90vw"
+      alt={image.altText}
+      width={width}
+      height={height}
+      decoding="async"
+      class="w-full h-auto rounded-3xl"
+    />
+
+    <div>
+      {recognition.label && (
+        <p class="text-[#1d656d] font-semibold text-lg mb-2">{recognition.label}</p>
+      )}
+      <h2 id="recognition-heading" class="!text-3xl md:!text-4xl font-bold !mt-0 !mb-4">
+        {recognition.headline}
+      </h2>
+      <p class="text-xl text-slate-700 leading-relaxed">{recognition.text}</p>
+
+      {recognition.postSlug && (
+        <a
+          href={`/news/${recognition.postSlug}`}
+          class="mt-8 inline-flex items-center bg-[#1b7a82] hover:bg-slate-900 text-white font-semibold text-lg px-8 py-3.5 rounded-3xl min-h-[44px] transition-colors focus:outline-none focus:ring-2 focus:ring-[#1b7a82] focus:ring-offset-2"
+        >
+          {recognition.buttonText || 'Read the full story'}
+        </a>
+      )}
+    </div>
+  </div>
+</section>
