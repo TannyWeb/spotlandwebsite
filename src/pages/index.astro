@@ -33,7 +33,7 @@ try {
   console.error('Error fetching impact report:', error);
 }
 
-// Fetch community recognition feature (shown under the hero)
+// Fetch community recognition feature (shown under What's On)
 let recognition = null;
 try {
   recognition = await getHomepageRecognition();
@@ -88,9 +88,6 @@ try {
     <WaveDivider position="bottom" fill="white" />
   </section>
 
-  <!-- Community Recognition -->
-  {recognition?.image?.asset && <RecognitionFeature recognition={recognition} />}
-
   <!-- Mission, Projects, Staff Cards -->
   <section class="py-16 px-4 sm:px-6 lg:px-8 bg-white">
     <div class="max-w-7xl mx-auto">
@@ -139,6 +136,9 @@ try {
 
   <!-- What's On Section -->
   <WhatsOnToday services={services} />
+
+  <!-- Community Recognition -->
+  {recognition?.image?.asset && <RecognitionFeature recognition={recognition} />}
 
   <!-- About Us Section with Stats -->
   <section id="about" class="py-16 px-4 sm:px-6 lg:px-8 bg-slate-50">
